@@ -8,8 +8,9 @@ export const STUFE = {
 };
 export class KI {
   constructor(welt, monster) { this.w = welt; this.m = monster; this.F = null; this.wp = { x: 0, z: 0 }; this.p = new THREE.Vector3(); this.setz(0, 0); }
-  setz(x, z) { this.p.set(mod(x, L), 0, mod(z, L)); this.zustand = 'streifen'; this.ziel = null; this.ft = 0; this.verlust = 0; this.v = 0; this.pause = 2; this.dreh = 0; this.starr = 0; }
-  _ziel(x, z) { this.ziel = { x: mod(x, L), z: mod(z, L) }; this.ft = 0; }
+  setz(x, z) { this.p.set(mod(x, L), 0, mod(z, L)); this.zustand = 'streifen'; this.ziel = null; this.ft = 0; this.verlust = 0; this.v = 0; this.pause = 2; this.dreh = 0; this.starr = 0; this.fest = 0; this.fx = x; this.fz = z; }
+  // Ziele in Waenden oder Moebeln (Telefon, Fernseher) auf die naechste begehbare Stelle legen, sonst kommt es nie an
+  _ziel(x, z) { const cx = Math.floor(x / C), cz = Math.floor(z / C); let b = 1e9, nx = x, nz = z; if (!this.w.frei[mod(cz, N) * N + mod(cx, N)]) for (let j = -8; j <= 8; j++) for (let i = -8; i <= 8; i++) { if (!this.w.frei[mod(cz + j, N) * N + mod(cx + i, N)]) continue; const X = (cx + i + .5) * C, Z = (cz + j + .5) * C, d = Math.hypot(X - x, Z - z); if (d < b) { b = d; nx = X; nz = Z; } } this.ziel = { x: mod(nx, L), z: mod(nz, L) }; this.ft = 0; this.fest = 0; }
   _irgendwo(s, r0, r1) { for (let i = 0; i < 40; i++) { const a = Math.random() * 6.283, r = r0 + Math.random() * (r1 - r0), x = s.x + Math.cos(a) * r, z = s.z + Math.sin(a) * r; if (this.w.frei[mod(Math.floor(z / C), N) * N + mod(Math.floor(x / C), N)]) return this._ziel(x, z); } this._ziel(s.x, s.z); }
   // Ein Geraeusch im Raum: in Hoerweite geht es nachsehen
   geraeusch(x, z, weite, S, ereignis) { if (this.zustand === 'jagen' || this.starr > 0) return false; const d = Math.hypot(naechst(x - this.p.x), naechst(z - this.p.z)); if (d > weite * (S.harmlos ? .6 : S.hoer)) return false; if (this.zustand !== 'pruefen') ereignis?.('horcht'); this.zustand = 'pruefen'; this._ziel(x, z); this.pause = .8; return true; }
@@ -26,6 +27,8 @@ export class KI {
     else if (this.zustand === 'pruefen') tempo = S.such * 1.6;
     if (this.schreck > 0) { this.schreck -= dt; tempo = 0; }
     if (!this.ziel || Math.hypot(naechst(this.ziel.x - p.x), naechst(this.ziel.z - p.z)) < .9) { if (this.zustand !== 'jagen') { this.pause -= dt; tempo = 0; if (this.pause <= 0) { this.pause = 1 + Math.random() * 3.5; if (this.zustand === 'pruefen') { this.zustand = 'suchen'; this.sucht = 9; } if (this.zustand === 'suchen') this._irgendwo(p, 3, 8); else this._irgendwo(sp, S.harmlos ? 6 : 5, dist > 26 ? 12 : 20); } } }
+    // Kommt es drei Sekunden lang nicht voran, gilt das Ziel als erreicht
+    if (tempo > 0 && this.zustand !== 'jagen') { if (Math.hypot(naechst(p.x - this.fx), naechst(p.z - this.fz)) > .5) { this.fx = p.x; this.fz = p.z; this.fest = 0; } else if ((this.fest += dt) > 3) { this.fest = 0; this.ziel = null; } }
     // Lauern: steht manchmal reglos am Ende eines Gangs und schaut
     if (this.zustand === 'streifen' && S.harmlos && dist < 2.4) tempo = 0;
     if (this.ziel && tempo > 0) { this.ft -= dt; if (this.ft <= 0 || !this.F) { this.F = this.w.feld(this.ziel.x, this.ziel.z, this.F); this.ft = this.zustand === 'jagen' ? .22 : 1.2; } this.w.wegpunkt(p.x, p.z, this.F, this.wp); }
