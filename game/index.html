@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Oetams Backrooms</title>
+<meta name="claude:search" content="Ein realistisches 3D-Horrorspiel in den Backrooms, Ebene 0: gelbe Tapeten, feuchter Teppich, summende Leuchtstoffröhren. Man sucht aus der Ich-Perspektive fünf Sicherungen, öffnet den Ausgang und flieht vor einem gelben, zotteligen Monster nach einer Zeichnung. Läuft im Browser mit Tastatur und Maus oder Touch.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>
+:root{color-scheme:dark;--gelb:#e9cf63;--papier:#f3ead0;--rot:#a3150f;--dunkel:#14110a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0905;color:var(--papier);font:17px/1.5 "Helvetica Neue",Arial,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#bild{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+[hidden]{display:none!important}
+.karte{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:18px;padding:max(28px,env(safe-area-inset-top)) max(6vw,env(safe-area-inset-right)) max(5vh,calc(env(safe-area-inset-bottom) + 20px)) max(6vw,env(safe-area-inset-left));overflow:auto;z-index:3}
+#titel{background:linear-gradient(90deg,rgba(12,9,3,.86),rgba(12,9,3,.45) 45%,transparent 72%)}
+#pause,#tot,#laden{background:rgba(10,8,3,.78)}#sieg{background:#f4f0df;color:#221c0c}
+h1,h2{margin:0;font-weight:800;letter-spacing:-.03em;line-height:.92;text-wrap:balance}h1{font-size:clamp(46px,9.2vw,124px);color:var(--gelb)}h2{font-size:clamp(38px,6.4vw,84px)}
+p{margin:0;max-width:46ch;text-wrap:pretty}
+.reihe{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.reihe>span{width:128px;opacity:.75;font-size:15px}
+button{font:inherit;font-weight:600;color:inherit;background:rgba(243,234,208,.10);border:1px solid rgba(243,234,208,.28);border-radius:3px;min-height:46px;padding:8px 18px;cursor:pointer}
+button:hover{background:rgba(243,234,208,.22)}button:focus-visible,input:focus-visible{outline:3px solid var(--gelb);outline-offset:2px}
+button.gross{background:var(--gelb);border-color:var(--gelb);color:#1b1505;font-size:21px;min-height:58px;padding:10px 34px}button.gross:hover{background:#f6e189}
+button[aria-pressed=true]{background:var(--papier);color:#1b1505;border-color:var(--papier)}#sieg button{border-color:#221c0c66;background:#221c0c12}#sieg button.gross{background:#221c0c;color:#f4f0df}
+input[type=range]{accent-color:var(--gelb);width:220px;height:44px}
+#laden{justify-content:center;align-items:flex-start;z-index:5;background:#0b0905}#lade{width:min(420px,70vw);height:4px;background:#3a3216}#balken{height:100%;width:0;background:var(--gelb);transition:width .2s}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:2;text-shadow:0 1px 4px #000a}
+#ol{position:absolute;left:max(22px,env(safe-area-inset-left));top:max(20px,env(safe-area-inset-top));display:grid;gap:10px}
+#peil{width:58px;height:58px;border-radius:50%;border:2px solid rgba(243,234,208,.5);background:rgba(12,9,3,.42);position:relative}#nadel{position:absolute;inset:0}#nadel::after{content:"";position:absolute;left:50%;top:5px;margin-left:-7px;border:7px solid transparent;border-top:0;border-bottom:19px solid var(--gelb);opacity:var(--n)}
+.zeile{display:flex;align-items:center;gap:10px;font-weight:600;font-variant-numeric:tabular-nums}
+#sich{font-size:24px}#leben{display:flex;gap:5px}#leben i{width:12px;height:12px;border-radius:50%;border:2px solid var(--papier);opacity:.5}#leben i.voll{background:#d8443a;border-color:#d8443a;opacity:1}
+#ul{position:absolute;left:max(22px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));display:grid;gap:7px;font-size:14px;width:170px}
+.bar{height:5px;background:rgba(243,234,208,.22)}.bar>div{height:100%;background:var(--papier);transform-origin:left}.bar.leer>div{background:#d8443a}
+#text{position:absolute;left:50%;bottom:17%;transform:translateX(-50%);width:min(90vw,640px);text-align:center;font-size:clamp(18px,2.2vw,24px);font-weight:600;opacity:0;transition:opacity .5s;text-wrap:balance}#text.an{opacity:1}.touch #text{bottom:40%}
+#stick{display:none;position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border:2px solid #f3ead055;border-radius:50%}#stick.an{display:block}#knopf{position:absolute;left:31px;top:31px;width:50px;height:50px;border-radius:50%;background:#f3ead077}
+#mob{display:none;position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));pointer-events:auto;gap:12px;align-items:flex-end}.touch #mob{display:flex}.touch #ul{bottom:auto;left:auto;right:max(18px,env(safe-area-inset-right));top:max(20px,env(safe-area-inset-top));width:130px}
+#mob button{width:72px;height:72px;border-radius:50%;padding:0;font-size:13px;background:rgba(12,9,3,.42)}#mob button.an{background:var(--gelb);color:#1b1505}#mRenn{width:88px!important;height:88px!important}
+#mPause{position:absolute;pointer-events:auto;left:50%;top:max(16px,env(safe-area-inset-top));transform:translateX(-50%);display:none;font-size:14px;min-height:44px;background:rgba(12,9,3,.42)}.touch #mPause{display:block}
+.schau #bild{cursor:grab}#schau{pointer-events:none;background:linear-gradient(0deg,rgba(12,9,3,.72),transparent 34%)}#schau button{pointer-events:auto}#schau h2{font-size:clamp(26px,3.6vw,46px);color:var(--gelb)}
+@media (max-height:560px){.karte{gap:9px}h1{font-size:44px}h2{font-size:34px}.karte{font-size:15px;padding-top:12px;padding-bottom:14px}button{min-height:44px;padding:4px 14px}button.gross{min-height:46px;font-size:18px}#titel p{display:none}}
+@media (max-width:600px){#titel{background:linear-gradient(0deg,rgba(12,9,3,.93),rgba(12,9,3,.55) 60%,transparent)}.reihe>span{width:100%}}
+.touch .maus{display:none}
+</style>
+</head>
+<body>
+<canvas id="bild" tabindex="-1"></canvas>
+<section class="karte" id="laden"><h1>Oetams Backrooms</h1><p id="ladeText">Texturen und Licht werden geladen …</p><div id="lade"><div id="balken"></div></div></section>
+<section class="karte" id="titel" hidden>
+  <h1>Oetams<br>Backrooms</h1>
+  <p>Gelbe Tapete, nasser Teppich, summende Lampen. Finde fünf Sicherungen und öffne den Ausgang. Du bist nicht allein.</p>
+  <div class="reihe"><button class="gross" id="bStart">Spiel starten</button><button id="bSchau">Monster ansehen</button></div>
+  <div class="reihe"><span>Schwierigkeit</span><button data-stufe="erkunden">Erkunden</button><button data-stufe="normal">Normal</button><button data-stufe="albtraum">Albtraum</button></div>
+  <div class="reihe"><span>Grafik</span><button data-q="niedrig">Schnell</button><button data-q="mittel">Schön</button><button data-q="hoch">Ultra</button></div>
+</section>
+<section class="karte" id="pause" hidden><h2>Pause</h2><div class="reihe"><button class="gross" id="bWeiter">Weiterspielen</button><button id="bTitel1">Zum Titel</button></div>
+  <div class="reihe"><span>Grafik</span><button data-q="niedrig">Schnell</button><button data-q="mittel">Schön</button><button data-q="hoch">Ultra</button></div>
+  <label class="reihe"><span>Blick-Tempo</span><input class="empf" type="range" min=".3" max="2.5" step=".05" value="1"></label>
+  <p class="maus">WASD gehen, Umschalt rennen, C schleichen, F Taschenlampe, P Pause. Gegenstände hebst du auf, wenn du hingehst.</p></section>
+<section class="karte" id="tot" hidden><h2>Es hat dich erwischt.</h2><p id="totText"></p><div class="reihe"><button class="gross" id="bNochmal">Noch einmal</button><button id="bTitel2">Zum Titel</button></div></section>
+<section class="karte" id="sieg" hidden><h2>Du bist draußen.</h2><p id="siegText"></p><div class="reihe"><button class="gross" id="bSiegNeu">Noch einmal</button><button id="bTitel3">Zum Titel</button></div></section>
+<section class="karte" id="schau" hidden><h2>Das Monster</h2><div class="reihe"><button id="bTaschen">Taschenlampe</button><button id="bStromS">Deckenlicht</button><button id="bBruell">Brüllen</button><button id="bZurueck">Zurück</button></div></section>
+<div id="hud" hidden>
+  <div id="ol"><div id="peil" role="img" aria-label="Richtung zum Ziel"><div id="nadel"></div></div><div class="zeile"><span id="sich">0 / 5</span> Sicherungen</div><div id="leben"></div></div>
+  <div id="ul"><div>Ausdauer<div class="bar"><div id="puste"></div></div></div><div>Taschenlampe<div class="bar"><div id="akku"></div></div></div></div>
+  <div id="text" role="status"></div>
+  <div id="stick"><div id="knopf"></div></div><button id="mPause">Pause</button>
+  <div id="mob"><button id="mLicht">Licht</button><button id="mDuck">Leise</button><button id="mRenn">Rennen</button></div>
+</div>
+<script type="module" src="js/spiel.js"></script>
+</body>
+</html>
