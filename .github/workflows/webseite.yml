@@ -1,0 +1,30 @@
+# Veroeffentlicht den Ordner game/ als Webseite bei Cloudflare Pages.
+# Einmalig noetig: GitHub -> Settings -> Secrets and variables -> Actions -> New repository secret
+#   CLOUDFLARE_API_TOKEN   (Token mit der Berechtigung "Account / Cloudflare Pages / Edit")
+#   CLOUDFLARE_ACCOUNT_ID
+name: Webseite veröffentlichen
+on:
+  push:
+    branches: [main, claude/sleepy-davinci-zw1npw]
+    paths: ['game/**', '.github/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: webseite
+  cancel-in-progress: false
+jobs:
+  cloudflare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Zu Cloudflare Pages hochladen
+        run: bash .github/cloudflare.sh
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CF_ACCOUNT_ID }}
+          PROJEKT: oetams-backrooms

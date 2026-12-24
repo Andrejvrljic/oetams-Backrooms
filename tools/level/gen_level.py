@@ -118,17 +118,19 @@ fus=far(wc,12,[start,np.array(ex)],0); wat=far(wc,8,fus+[start],0); bat=far(wc,8
 mon=far(wc,1,[start],0)[0]
 P=lambda c:[round(float((c[1]+.5)*C),3),round(float((c[0]+.5)*C),3)]
 # ---- Moebel (Poly Haven). Monster-Wege bleiben frei: W wird um jedes Stueck verkleinert, Zusammenhang geprueft
-MASS=dict(SchoolChair_01=(.57,1.0,.68),metal_office_desk=(2.0,.79,.95),cardboard_box_01=(.39,.34,.52),WetFloorSign_01=(.30,.63,.36),Television_01=(.60,.46,.47),plastic_monobloc_chair_01=(.64,.88,.63))
+MASS=dict(SchoolChair_01=(.57,1.0,.68),metal_office_desk=(2.0,.79,.95),cardboard_box_01=(.39,.34,.52),WetFloorSign_01=(.30,.63,.36),Television_01=(.60,.46,.47),painted_wooden_cabinet_02=(1.0,2.57,.66),korean_public_payphone_01=(.40,.74,.30),wheelchair_01=(.66,.95,1.09),plastic_monobloc_chair_01=(.64,.88,.63))
 TEIL={ # Teilkoerper (x0,y0,z0,x1,y1,z1, Farbe) fuer den Schattenwurf, Blick nach +z
  'SchoolChair_01':[(-.2,.42,-.2,.2,.46,.22,(.3,.2,.1)),(-.2,.6,-.26,.2,.98,-.22,(.3,.2,.1)),(-.2,0,-.24,-.17,.42,.22,(.2,.2,.2)),(.17,0,-.24,.2,.42,.22,(.2,.2,.2))],
  'plastic_monobloc_chair_01':[(-.25,.38,-.22,.25,.43,.26,(.6,.6,.58)),(-.24,.43,-.3,.24,.86,-.24,(.6,.6,.58)),(-.28,0,-.28,-.24,.62,.26,(.6,.6,.58)),(.24,0,-.28,.28,.62,.26,(.6,.6,.58))],
  'metal_office_desk':[(-1,.73,-.47,1,.79,.47,(.3,.3,.28)),(-.98,.05,-.42,-.55,.73,.42,(.3,.3,.28)),(.55,.05,-.42,.98,.73,.42,(.3,.3,.28))],
+ 'painted_wooden_cabinet_02':[(-.49,.05,-.31,.49,2.55,.29,(.3,.3,.25))],'korean_public_payphone_01':[],'wheelchair_01':[],'boombox':[(-.35,0,-.09,.35,.4,.09,(.1,.1,.1))],'marble_bust_01':[(-.1,0,-.1,.1,.5,.1,(.6,.6,.58))],
  'cardboard_box_01':[(-.19,0,-.25,.19,.34,.25,(.4,.27,.13))],'WetFloorSign_01':[(-.14,0,-.16,.14,.6,.16,(.6,.45,.05))],'Television_01':[(-.29,.02,-.22,.29,.45,.22,(.12,.1,.08))]}
-moebel=[];boxen=[]
+moebel=[];boxen=[];BEWEGLICH={'SchoolChair_01','plastic_monobloc_chair_01','WetFloorSign_01','wheelchair_01'}
 tabu=[np.array(c) for c in[ex,(ex[0]+4,ex[1]),start,mon]+fus+wat+bat]
 muss=list(tabu[2:])
 def stell(typ,x,z,q,y=0.,jit=0.):
     moebel.append([typ,round(x,3),round(y,3),round(z,3),round(q*np.pi/2+jit,3)])
+    if typ in BEWEGLICH: return # Schatten kommt im Spiel dazu
     for a0,b0,c0,a1,b1,c1,col in TEIL[typ]:
         if q%2: a0,a1,c0,c1=(c0,c1,-a1,-a0) if q==1 else (-c1,-c0,a0,a1)
         elif q==2: a0,a1,c0,c1=-a1,-a0,-c1,-c0
@@ -168,6 +170,14 @@ for typ,n,wd in[('SchoolChair_01',9,False),('plastic_monobloc_chair_01',6,False)
         if p:
             X0,Z0,q=p; stell(typ,X0,Z0,q,0.,0. if wd else float(rng.uniform(-.25,.25)))
             if typ=='cardboard_box_01' and k%3==0: stell(typ,X0+.02,Z0-.01,q,.342,.12)
+# zweite Runde: Verstecke, Telefone, Rollstuehle, mehr zum Durchsuchen
+for typ in('boombox','marble_bust_01','boombox','marble_bust_01','Television_01'):
+    p=versuch('metal_office_desk',True)
+    if p: X0,Z0,q=p; stell('metal_office_desk',X0,Z0,q); s=.55 if q in(0,3) else -.55; stell(typ,X0+(s if q%2==0 else 0),Z0+(s if q%2 else 0),q,.79)
+for typ,n,wd in[('painted_wooden_cabinet_02',7,True),('korean_public_payphone_01',4,True),('wheelchair_01',4,False),('cardboard_box_01',6,True),('SchoolChair_01',4,False)]:
+    for k in range(n):
+        p=versuch(typ,wd)
+        if p: X0,Z0,q=p; o=.035 if typ=='korean_public_payphone_01' else 0; dx,dz=[(0,1),(1,0),(0,-1),(-1,0)][q]; stell(typ,X0-dx*o,Z0-dz*o,q,.92 if o else 0.,0. if wd else float(rng.uniform(-.6,.6)))
 for c in fus: x_,z_=P(c); boxen.append([x_-.19,0,z_-.25,x_+.19,.34,z_+.25,.4,.27,.13])
 print('moebel',len(moebel),'begehbar',W.mean().round(3))
 json.dump(dict(N=N,C=C,H=H,ausgang=P(ex),start=P(start),monster=P(mon),sicherungen=[P(c) for c in fus],wasser=[P(c) for c in wat],batterien=[P(c) for c in bat],lampen=lamps,moebel=moebel,boxen=boxen,

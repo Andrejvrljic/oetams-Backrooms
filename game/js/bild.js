@@ -8,7 +8,7 @@ export const STUFEN = {
 };
 export function uniformen() {
   const v = (x) => ({ value: x }); return { uCam: v(new THREE.Vector3()), uTime: v(0), uMax: v(1), uPower: v(1), uFlick: v(new THREE.Vector3(1, 1, 1)), uDim: v(new THREE.Vector4(0, 0, 7, 0)), uFPos: v(new THREE.Vector3()), uFDir: v(new THREE.Vector3(0, 0, -1)), uFCol: v(new THREE.Vector3()), uFMat: v(new THREE.Matrix4()), tFSh: v(null), tLampen: v(null),
-    uOcc: v(Array.from({ length: 12 }, () => new THREE.Vector4())), uFog: v(new THREE.Vector3()), uTint: v(new THREE.Vector3(1, .93, .76)), tLM: v(null), tFl: v(null), tDi: v(null), tDreck: v(null) };
+    uOcc: v(Array.from({ length: 12 }, () => new THREE.Vector4())), uFog: v(new THREE.Vector3()), uTint: v(new THREE.Vector3(1, .93, .76)), tLM: v(null), tFl: v(null), tDi: v(null), tDreck: v(null), uPL: v(new THREE.Vector4(0, 0, 0, 1)), uPLc: v(new THREE.Vector3()) };
 }
 export class Bild {
   constructor(canvas, q) {
@@ -18,7 +18,7 @@ export class Bild {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)); this.tri = new THREE.Mesh(g); this.tri.frustumCulled = false; this.ps = new THREE.Scene(); this.ps.add(this.tri); this.pk = new THREE.Camera();
     const m = (fs, u, o = {}) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: VOLL_VS, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false, ...o }), v = x => ({ value: x });
     this.mD = m(DOWN_FS, { t: v(null), px: v(new THREE.Vector2()), erst: v(0) }); this.mU = m(UP_FS, { t: v(null), px: v(new THREE.Vector2()), k: v(1) }, { blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, transparent: true });
-    this.mE = m(ENDE_FS, { t: v(null), tB: v(null), uRes: v(new THREE.Vector2()), uZeit: v(0), uBel: v(1), uKorn: v(1), uAb: v(0), uRot: v(0), uBlende: v(0), uStoer: v(0), uKam: v(1) }); this.E = this.mE.uniforms; this.dyn = 1; this.groesse();
+    this.mE = m(ENDE_FS, { t: v(null), tB: v(null), uRes: v(new THREE.Vector2()), uZeit: v(0), uBel: v(1), uKorn: v(1), uAb: v(0), uRot: v(0), uBlende: v(0), uStoer: v(0), uKam: v(1), tLauf: v(null), uBlut: v(0), uBlutT: v(0) }); this.E = this.mE.uniforms; this.dyn = 1; this.groesse();
   }
   groesse() {
     const w = innerWidth, h = innerHeight; let s = Math.min(devicePixelRatio || 1, this.q.skala) * this.dyn; if (this.fest) s = this.fest; this.r.setPixelRatio(s); this.r.setSize(w, h, false); const W = Math.max(2, Math.floor(w * s)), Hh = Math.max(2, Math.floor(h * s)); this.W = W; this.H = Hh;

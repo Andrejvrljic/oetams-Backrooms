@@ -122,9 +122,9 @@ export class Welt {
     } return aus;
   }
   // ---------- Kollision: Kreis gegen Raster
-  schieben(p, r) {
+  schieben(p, r, h = 0) { // h: Fusshoehe; ueber halbhohe Mauern (1,05 m) kommt man oben hinweg
     for (let it = 0; it < 3; it++) { const x0 = Math.floor((p.x - r) / C), x1 = Math.floor((p.x + r) / C), z0 = Math.floor((p.z - r) / C), z1 = Math.floor((p.z + r) / C);
-      for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) { const c = this.code(x, z); if (c !== 1 && c !== 3) continue;
+      for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) { const c = this.code(x, z); if (c !== 1 && (c !== 3 || h > .93)) continue;
         const qx = Math.min((x + 1) * C, Math.max(x * C, p.x)), qz = Math.min((z + 1) * C, Math.max(z * C, p.z)); let dx = p.x - qx, dz = p.z - qz, d = Math.hypot(dx, dz);
         if (d >= r) continue; if (d < 1e-5) { dx = p.x - (x + .5) * C; dz = p.z - (z + .5) * C; d = Math.hypot(dx, dz) || 1; p.x += dx / d * .05; p.z += dz / d * .05; continue; }
         p.x += dx / d * (r - d); p.z += dz / d * (r - d); } }

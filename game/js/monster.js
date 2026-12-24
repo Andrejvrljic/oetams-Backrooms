@@ -22,7 +22,7 @@ export class Monster {
     const pos = dec(A.pos); this.A = A; this.pos = pos;
     this.knochen = Hd.bones.map(([n, p, q]) => ({ n, p, r: new V(...q), rot: new Q(), w: new V(), wq: new Q() })); this.ki = Object.fromEntries(this.knochen.map((b, i) => [b.n, i]));
     this.skin = this.knochen.map(() => new M4());
-    this.U = { ...U, uB: { value: this.skin }, uPC: { value: [new V(), new V(), new V()] }, uPD: { value: [new V(), new V(), new V()] }, uVel: { value: new V() }, uShells: { value: 20 }, uFurL: { value: .080 }, uHT: { value: 21 }, uWut: { value: 0 }, uPx: { value: .001 }, tA: { value: tex.farbe }, tNo: { value: tex.normal }, tR: { value: tex.aorf }, tHaar: { value: haarKarte() } };
+    this.U = { ...U, uB: { value: this.skin }, uPC: { value: [new V(), new V(), new V()] }, uPD: { value: [new V(), new V(), new V()] }, uVel: { value: new V() }, uShells: { value: 20 }, uFurL: { value: .080 }, uHT: { value: 21 }, uWut: { value: 0 }, uPx: { value: .001 }, tA: { value: tex.farbe }, tNo: { value: tex.normal }, tR: { value: tex.aorf }, tHaar: { value: haarKarte() }, tLauf: { value: tex.laeufer }, uAuge: { value: new V(...Hd.eye) }, uWunde: { value: new THREE.Vector4(Hd.lid[0], Hd.lid[1], .265, .965) } };
     this.gruppe = new THREE.Group(); this.schatten = [];
     const g = new THREE.BufferGeometry(), at = (n, a, k, norm) => g.setAttribute(n, new THREE.BufferAttribute(a, k, norm));
     at('position', pos, 3); at('normal', A.nrm, 3, true); at('fdir', A.dir, 3, true); at('uv', A.uv, 2, true); at('bi', A.bi, 4); at('bw', A.bw, 4, true);
