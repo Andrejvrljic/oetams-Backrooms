@@ -1,6 +1,6 @@
 """Laedt CC0-Fototexturen (ambientCG, Poly Haven) und bereitet sie fuer das Spiel auf.
 Aufruf: holen.py <download-ordner> <game/assets>"""
-import sys, os, json, subprocess, struct, numpy as np, cv2
+import sys, os, json, base64, subprocess, struct, numpy as np, cv2
 from concurrent.futures import ThreadPoolExecutor
 DL,OUT=sys.argv[1:3]; os.makedirs(DL,exist_ok=True)
 def curl(u,f):
@@ -57,7 +57,7 @@ for n in PH:
     if len(set(mats))>1: print('  mehrere Materialien',n,[(G['materials'][z]['name'],sum(len(I[k]) for k in range(len(mats)) if mats[k]==z)//3) for z in set(mats)])
     P=np.vstack(P).astype(np.float32);N=np.vstack(N);U=np.vstack(U).astype(np.float32);I=np.concatenate(I)
     ct=(P.min(0)+P.max(0))/2; P-=[ct[0],P[:,1].min(),ct[2]]
-    b=struct.pack('<II',len(P),len(I))+P.astype('<f4').tobytes()+U.astype('<f4').tobytes()+np.clip(np.round(np.c_[N,np.zeros(len(N))]*127),-127,127).astype('i1').tobytes()+I.astype('<u4').tobytes(); open(f'{OUT}/dinge/{n}.bin','wb').write(b)
+    b=struct.pack('<II',len(P),len(I))+P.astype('<f4').tobytes()+U.astype('<f4').tobytes()+np.clip(np.round(np.c_[N,np.zeros(len(N))]*127),-127,127).astype('i1').tobytes()+I.astype('<u4').tobytes(); json.dump(base64.b64encode(b).decode(),open(f'{OUT}/dinge/{n}.b64.json','w'))
     M=G['materials'][mm]; T=lambda r:cv2.imread(f"{d}/{G['images'][G['textures'][r['index']]['source']]['uri']}"); pb=M['pbrMetallicRoughness']; c=T(pb['baseColorTexture']); arm=T(pb['metallicRoughnessTexture']) if 'metallicRoughnessTexture' in pb else None; no=T(M['normalTexture'])
     w=lambda k,a,q:cv2.imwrite(f'{OUT}/dinge/{n}_{k}.webp',a,[cv2.IMWRITE_WEBP_QUALITY,q]); w('farbe',c,84); w('normal',cv2.resize(no,(512,512),interpolation=cv2.INTER_AREA),86)
     if arm is not None: w('rau',cv2.resize(np.dstack([arm[...,0],arm[...,1],arm[...,1]]),(512,512),interpolation=cv2.INTER_AREA),80)

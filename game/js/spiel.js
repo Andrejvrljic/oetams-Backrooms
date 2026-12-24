@@ -83,7 +83,7 @@ function spieler(dt) {
     if (e < .95) { if (d.art === 'sicherung') { d.da = false; sp.sicher++; ton.aufheben(); hud(); text(sp.sicher < 5 ? `Sicherung ${sp.sicher} von 5` : 'Alle Sicherungen! Jetzt zum grünen EXIT-Schild.', 3.5); if (sp.sicher === 2 || sp.sicher === 4) Z.ausfall = Math.min(Z.ausfall, 6); } else if (d.art === 'wasser') { if (sp.aus > .97) continue; d.da = false; sp.aus = 1; sp.ersch = false; ton.aufheben(); text('Mandelwasser. Du bist wieder wach.', 2.5); } else if (d.art === 'batterie') { if (sp.akku > .8) continue; d.da = false; sp.akku = Math.min(1, sp.akku + .6); ton.aufheben(); text('Neue Batterien.', 2); } } }
   if (Z.ende) { Z.ende += dt; dinge.offen = klemm((Z.ende - .5) / 1.8, 0, 1); }
   // Peilung zur naechsten Sicherung bzw. zum Ausgang
-  let nah = 1e9, zz = null; for (const d of dinge.liste) if (d.da && (sp.sicher < 5 ? d.art === 'sicherung' : d.art === 'ausgang')) { const e = Math.hypot(naechst(d.x - sp.x), naechst(d.z - sp.z)); if (e < nah) { nah = e; zz = d; } } Z.nah = nah; Z.nahD = zz;
+  let nah = 1e9, zz = null; for (const d of dinge.liste) if (d.da && (sp.sicher < 5 ? d.art === 'sicherung' : d.art === 'ausgang')) { const e = Math.hypot(naechst(d.x - sp.x), naechst(d.z - sp.z)) - (d === Z.nahD ? 5 : 0); if (e < nah) { nah = e; zz = d; } } if (zz) nah = Math.hypot(naechst(zz.x - sp.x), naechst(zz.z - sp.z)); Z.nah = nah; Z.nahD = zz;
   const wn = zz ? Math.atan2(-naechst(zz.x - sp.x), -naechst(zz.z - sp.z)) - sp.gier : 0; $('nadel').style.transform = `rotate(${-wn}rad)`; $('peil').style.setProperty('--n', klemm(1.15 - nah / 36, .5, 1));
   $('puste').style.transform = `scaleX(${sp.aus})`; $('puste').parentNode.classList.toggle('leer', !!sp.ersch); $('akku').style.transform = `scaleX(${sp.akku})`;
 }

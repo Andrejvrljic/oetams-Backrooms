@@ -43,7 +43,7 @@ cv2.imwrite(lv+'/flacker.webp',enc(E[...,3:]/.6)[...,::-1],[cv2.IMWRITE_WEBP_QUA
 lum=E[...,:3].mean(2)+E[...,3:].sum(2); d=D/np.maximum(lum,1e-5)[...,None]*.5; l=np.linalg.norm(d,axis=2,keepdims=True); d/=np.maximum(l,1)
 d=cv2.resize(d,(1024,1024),interpolation=cv2.INTER_AREA); cv2.imwrite(lv+'/richtung.webp',((d*.5+.5)*255).round().astype(np.uint8)[...,::-1],[cv2.IMWRITE_WEBP_QUALITY,93])
 p1=enc(P[...,:3]/4); p2=enc(P[...,3:6]/4/.6); pl=P[...,:3].mean(-1)+P[...,3:6].sum(-1); pd=((np.clip(P[...,6:]/np.maximum(pl,1e-5)[...,None],-1,1)*.5+.5)*255).round().astype(np.uint8)
-open(lv+'/proben.bin','wb').write(np.concatenate([p1,p2,pd],-1).tobytes())
+import base64; json.dump(base64.b64encode(np.concatenate([p1,p2,pd],-1).tobytes()).decode(),open(lv+'/proben.b64.json','w'))
 json.dump(dict(max=mx,gmax=gm,flaechen=[[int(f[k]) for k in('cx','cz','side','len')]+[round(float(f['z0']),3),round(float(f['z1']),3)]+[int(f[k]) for k in('u','v','w','h')] for f in F]),open(lv+'/flaechen.json','w'),separators=(',',':'))
 print('max',mx,'median boden',np.median(E[32:992,32:992,:3][M[32:992,32:992]>0],0)); os.system(f'ls -la {lv}')
 cv2.imwrite(tmp+'/lm.png',(np.clip(E[...,:3]/mx*2,0,1)**(1/2.2)*255).astype(np.uint8)[::2,::2,::-1])

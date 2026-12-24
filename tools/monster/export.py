@@ -18,4 +18,4 @@ b=b'';H=[]
 for n,a,k in V:
     b+=b'\0'*(-len(b)%4); H.append(dict(n=n,t=a.dtype.str.strip('<|'),k=k,o=len(b),c=len(a))); b+=a.tobytes()
 h=json.dumps(dict(lo=lo.tolist(),sc=sc.tolist(),bones=[[n,p,list(q_)] for n,p,q_ in sdf.BONES],parts=H,eye=F['eye'].tolist(),lid=F['lid'].tolist(),slit=F['slit'].tolist(),eyeL=F['eyeL'].tolist(),eyeR=F['eyeR'].tolist())).encode(); h+=b' '*(-len(h)%4)
-open(out+'/monster.bin','wb').write(struct.pack('<I',len(h))+h+b); print('monster.bin',(len(h)+len(b))//1024,'KB')
+import base64; json.dump(base64.b64encode(struct.pack('<I',len(h))+h+b).decode(),open(out+'/monster.b64.json','w')); print('monster.bin',(len(h)+len(b))//1024,'KB')
